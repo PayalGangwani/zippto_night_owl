@@ -1,4 +1,4 @@
-# Zippto Night Owl dataset (v1.1)
+# Zippto Night Owl dataset 
 
 India AI Open, Round 2, Data Analyst (Build).
 
