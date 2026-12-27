@@ -1,0 +1,6 @@
+city,hour_band,delivered_orders,avg_gmv,avg_net_revenue,avg_rider_cost,avg_packaging_cost,margin_before_store_cost,active_nights,night_enabled_stores,total_store_cost,store_cost_per_order,final_contribution_margin,is_margin_positive
+Bengaluru,Night (10 PM - 4 AM),17899,524.05,126.22,50.11,7.0,69.1,112,4,1030400.0,57.57,11.53,True
+Blr,Night (10 PM - 4 AM),2000,530.58,127.25,49.94,7.0,70.32,112,4,1030400.0,515.2,-444.88,False
+Gurugram,Night (10 PM - 4 AM),10500,524.43,126.13,49.98,7.0,69.15,112,4,1030400.0,98.13,-28.98,False
+Hyderabad,Night (10 PM - 4 AM),10148,528.41,127.16,49.98,7.0,70.18,112,4,1030400.0,101.54,-31.36,False
+Mumbai,Night (10 PM - 4 AM),17969,525.21,126.22,49.99,7.0,69.23,112,4,1030400.0,57.34,11.89,True

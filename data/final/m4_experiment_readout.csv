@@ -1,0 +1,5 @@
+Metric,Control,Free_Delivery,Lift_%,95%_CI_Diff,P_Value,Statistically_Significant
+Conversion Rate,0.2118,0.2153,1.67,"[-0.0043, 0.0114]",0.37727,NO
+Frequency (Orders/User),0.6501,0.7467,14.85,"[0.067, 0.1262]",0.0,YES (p < 0.05)
+AOV (GMV/Order),474.338,473.893,-0.09,"[-6.4473, 5.5572]",0.88446,NO
+Margin / Order,61.9329,36.8883,-40.44,"[-26.3624, -23.7269]",0.0,YES (p < 0.05)
