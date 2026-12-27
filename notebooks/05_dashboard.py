@@ -101,37 +101,29 @@ BASE_DIR = Path(__file__).resolve().parent.parent if Path(__file__).resolve().pa
 
 @st.cache_data
 def load_dashboard_data():
-    conn = sqlite3.connect(BASE_DIR / "data" / "processed" / "zippto_night_owl.db")
-    query = """
-    SELECT 
-        o.order_id,
-        o.customer_id,
-        o.store_id,
-        o.city,
-        DATE(o.created_at_ist) AS order_date,
-        STRFTIME('%Y-W%W', o.created_at_ist) AS week,
-        CASE WHEN o.order_hour BETWEEN 0 AND 3 THEN 'Night (00:00-04:00)' ELSE 'Day (04:00-24:00)' END AS hour_band,
-        o.order_hour,
-        o.gmv,
-        o.discount,
-        o.delivery_fee,
-        ((o.gmv - o.discount) * 0.22 + o.delivery_fee) - COALESCE(r.rider_cost_per_order, 0) - 7.0 AS var_margin,
-        CASE WHEN o.delivered_minutes <= o.promised_minutes THEN 1 ELSE 0 END AS is_on_time,
-        COALESCE(e.experiment_group, 'unassigned') AS experiment_group
-    FROM orders o
-    LEFT JOIN cost_rider_by_hour r ON o.order_hour = r.hour
-    LEFT JOIN experiment_assignment e ON o.customer_id = e.customer_id
-    WHERE o.status = 'DELIVERED'
-      AND o.created_at_ist >= '2026-09-28 00:00:00'
-    """
-    df = pd.read_sql_query(query, conn)
-    stores_df = pd.read_sql_query("SELECT store_id, city, night_enabled FROM stores", conn)
-    total_days = pd.read_sql_query(
-        "SELECT CAST(JULIANDAY(MAX(DATE(created_at_ist))) - JULIANDAY('2026-09-28') + 1 AS INTEGER) AS d FROM orders WHERE status = 'DELIVERED'",
-        conn
-    )['d'][0]
-    conn.close()
-    return df, stores_df, int(total_days)
+    p_dir = BASE_DIR / "data" / "processed"
+    orders_path = p_dir / "orders_launch_delivered.csv.gz" if (p_dir / "orders_launch_delivered.csv.gz").exists() else p_dir / "orders_clean.csv"
+    df = pd.read_csv(orders_path)
+    df = df[(df['status'] == 'DELIVERED') & (df['created_at_ist'] >= '2026-09-28 00:00:00')].copy()
+    
+    rider_df = pd.read_csv(p_dir / "cost_rider_by_hour_clean.csv")
+    exp_df = pd.read_csv(p_dir / "experiment_assignment_clean.csv")
+    stores_df = pd.read_csv(p_dir / "stores_clean.csv")
+    
+    df = df.merge(rider_df, left_on='order_hour', right_on='hour', how='left')
+    df = df.merge(exp_df[['customer_id', 'experiment_group']], on='customer_id', how='left')
+    df['experiment_group'] = df['experiment_group'].fillna('unassigned')
+    
+    dt = pd.to_datetime(df['created_at_ist'])
+    df['order_date'] = dt.dt.strftime('%Y-%m-%d')
+    df['week'] = dt.dt.strftime('%Y-W%W')
+    df['hour_band'] = np.where(df['order_hour'].between(0, 3), 'Night (00:00-04:00)', 'Day (04:00-24:00)')
+    df['var_margin'] = ((df['gmv'] - df['discount']) * 0.22 + df['delivery_fee']) - df['rider_cost_per_order'].fillna(0) - 7.0
+    df['is_on_time'] = (df['delivered_minutes'] <= df['promised_minutes']).astype(int)
+    
+    total_days = int((dt.max().normalize() - pd.Timestamp('2026-09-28')).days + 1)
+    return df, stores_df, total_days
+
 
 df, stores_df, total_launch_days = load_dashboard_data()
 
